@@ -1,11 +1,9 @@
 import configparser
-from helper import tlog, GetAbsoluteResourcePath
+from helper import *
 from window import Window
 import shutil
-import os.path
 
-
-CONFIG_PATH = "config.ini"
+CONFIG_NAME = "config.ini"
 
 # Reads config
 class ConfigReader:
@@ -13,16 +11,17 @@ class ConfigReader:
 
     def __init__(self, director):
         self._window = director._window
-        if not os.path.isfile(CONFIG_PATH):
-            shutil.copyfile(GetAbsoluteResourcePath(CONFIG_PATH), CONFIG_PATH)
 
-        return None
+        dst = exe_dir() / CONFIG_NAME
+        if not dst.exists():
+            src = resource_path(CONFIG_NAME)
+            shutil.copyfile(src, dst)     
 
     def GetSection(self, section):
         config = configparser.ConfigParser()
         config.optionxform = str
         try:
-            config.read(CONFIG_PATH)
+            config.read(exe_dir() / CONFIG_NAME)
             items = config.items(section)
             return map(lambda i : i[0], items)
         except Exception as e:
@@ -33,10 +32,11 @@ class ConfigReader:
         config = configparser.ConfigParser()
         config.optionxform = str
         try:
-            config.read(CONFIG_PATH)
+            config.read(exe_dir() / CONFIG_NAME)
             config.sections()
             if not section in config or not key in config[section]:
                 return None
+            
             return config[section][key]
         except Exception as e:
             self._window.Log(tlog(self.__class__.__name__, e))

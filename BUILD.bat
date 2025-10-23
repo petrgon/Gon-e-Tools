@@ -27,15 +27,11 @@ pyinstaller %ENTRY_SCRIPT% ^
   --noconsole ^
   --icon "img\app.ico" ^
   --add-data "img;img" ^
+  --add-data "config.ini;." ^
   --hidden-import pystray._win32 ^
   --hidden-import win32api ^
   --hidden-import win32gui ^
   --hidden-import win32con
-
-rem ===== Copy config.ini next to the EXE =====
-if exist "config.ini" (
-  copy /Y "config.ini" "dist\config.ini" >nul
-)
 
 echo.
 echo ============================================
